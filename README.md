@@ -39,7 +39,7 @@ This project is a python connector to timbr using SQLAlchemy.
 - Install using pip:
   - `pip install pytimbr-sqla`
 
-- Install for development (adds pytest, pytest-cov, black, isort and build):
+- Install for development (adds pytest, pytest-cov, python-dotenv, black, isort and build):
   - From a clone of the repository: `pip install -e ".[dev]"`
 
 ## Sample usage
