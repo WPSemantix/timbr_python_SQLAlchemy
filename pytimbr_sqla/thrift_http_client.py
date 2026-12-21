@@ -24,6 +24,9 @@ replacing thrift's own module, so the rest of the installed thrift (protocols,
 transports, URL/proxy/TLS configuration) is used as is.
 
 Differences from the upstream transport:
+- ``cafile`` can be used without a client certificate (thrift's own
+  constructor raises TypeError in that case); ``key_file`` without
+  ``cert_file`` raises ValueError.
 - ``open()`` connects immediately and raises ``TTransportException(NOT_OPEN)``
   when the connection fails.
 - Through an HTTP proxy, plain-HTTP requests go to the proxy in absolute-URI
@@ -40,6 +43,7 @@ from io import BytesIO
 import http.client
 import logging
 import os
+import ssl
 import sys
 import urllib.parse
 
@@ -55,12 +59,30 @@ _LOGGER = logging.getLogger(__name__)
 class THttpClient(thrift.transport.THttpClient.THttpClient):
     """Thrift HTTP(S) transport with eager connect and keep-alive."""
 
+    def __init__(self, uri_or_host, port=None, path=None, cafile=None, cert_file=None,
+                 key_file=None, ssl_context=None):
+        # thrift's __init__ calls load_cert_chain(cert_file, key_file) whenever cafile,
+        # cert_file or key_file is given, so cafile alone (verify the server against a
+        # custom CA, no client certificate) raises TypeError. Build the context here,
+        # loading a client certificate only when one is given, and pass it on as
+        # ssl_context.
+        if (cafile or cert_file or key_file) and ssl_context is None and port is None \
+                and urllib.parse.urlparse(uri_or_host).scheme == 'https':
+            if key_file and not cert_file:
+                raise ValueError("key_file requires cert_file")
+            ssl_context = ssl.create_default_context(cafile=cafile)
+            if cert_file:
+                ssl_context.load_cert_chain(certfile=cert_file, keyfile=key_file)
+            cafile = cert_file = key_file = None
+        super().__init__(uri_or_host, port=port, path=path, cafile=cafile,
+                         cert_file=cert_file, key_file=key_file, ssl_context=ssl_context)
+
     def open(self):
         """Open the HTTP transport and connect to the server."""
         if self.scheme == 'https':
-            # self.context already holds the TLS setup: thrift's __init__ builds it
-            # from cafile and loads cert_file/key_file into it (mutual TLS), or uses
-            # the ssl_context passed in. Same as thrift's own open().
+            # self.context already holds the TLS setup: the ssl_context passed in, or
+            # the one __init__ built from cafile/cert_file/key_file (cert_file and
+            # key_file = mutual TLS). Same as thrift's own open().
             self.__http = http.client.HTTPSConnection(self.host, self.port,
                                                       timeout=self.__timeout,
                                                       context=self.context)
