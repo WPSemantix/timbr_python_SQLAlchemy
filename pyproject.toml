@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "pytimbr_sqla"
 dynamic = ["version"]
 description = "Timbr Python SQLAlchemy connector"
 readme = "README.md"
-license-files = ["LICENSE", "licenses/*"]
+license = "MIT"
+license-files = ["LICENSE", "NOTICE", "licenses/*"]
 authors = [
   {name = "timbr", email = "contact@timbr.ai"}
 ]
