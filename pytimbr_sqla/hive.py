@@ -22,11 +22,11 @@ from pytimbr_sqla import common
 from pytimbr_sqla.common import DBAPITypeObject
 # Make all exceptions visible in this module per DB-API
 from pytimbr_sqla.exc import *  # noqa
+from pytimbr_sqla.thrift_http_client import THttpClient
 import contextlib
 import getpass
 import logging
 import sys
-import thrift.transport.THttpClient
 import thrift.protocol.TBinaryProtocol
 import thrift.transport.TSocket
 import thrift.transport.TTransport
@@ -183,7 +183,7 @@ class Connection(object):
                 ssl_context.check_hostname = check_hostname == "true"
                 ssl_cert = ssl_cert or "none"
                 ssl_context.verify_mode = ssl_cert_parameter_map.get(ssl_cert, CERT_NONE)
-            thrift_transport = thrift.transport.THttpClient.THttpClient(
+            thrift_transport = THttpClient(
                 uri_or_host="{scheme}://{host}:{port}/timbr-server/".format(
                     scheme=scheme, host=host, port=port
                 ),

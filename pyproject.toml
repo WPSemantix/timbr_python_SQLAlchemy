@@ -86,11 +86,10 @@ timbr = "pytimbr_sqla.sqlalchemy_timbr:TimbrDialect"
 "timbr.https" = "pytimbr_sqla.sqlalchemy_timbr:TimbrHTTPSDialect"
 
 [tool.setuptools.packages.find]
-include = ["pytimbr_sqla*", "TCLIService*", "thrift*"]
+include = ["pytimbr_sqla*", "TCLIService*"]
 
 [tool.setuptools.package-data]
 "*" = ["*.txt", "*.md"]
-"thrift.transport" = ["*.py"]
 
 [tool.setuptools]
 include-package-data = true
