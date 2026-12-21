@@ -58,6 +58,9 @@ class THttpClient(thrift.transport.THttpClient.THttpClient):
     def open(self):
         """Open the HTTP transport and connect to the server."""
         if self.scheme == 'https':
+            # self.context already holds the TLS setup: thrift's __init__ builds it
+            # from cafile and loads cert_file/key_file into it (mutual TLS), or uses
+            # the ssl_context passed in. Same as thrift's own open().
             self.__http = http.client.HTTPSConnection(self.host, self.port,
                                                       timeout=self.__timeout,
                                                       context=self.context)
