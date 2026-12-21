@@ -32,13 +32,15 @@ Differences from the upstream transport:
 - Through an HTTP proxy, plain-HTTP requests go to the proxy in absolute-URI
   form instead of a CONNECT tunnel, so ``Proxy-Authorization`` reaches only the
   proxy. HTTPS still uses a CONNECT tunnel, with the credentials only in the
-  CONNECT request.
+  CONNECT request. A proxy URL with a username but no password works;
+  thrift's own parser raises TypeError.
 - ``flush()`` keeps the HTTP connection open between requests (keep-alive)
   instead of reconnecting for every request.
 - ``close()`` is safe to call when no connection is open, e.g. after a
   failed ``open()``.
 """
 
+import base64
 from io import BytesIO
 import http.client
 import logging
@@ -76,6 +78,21 @@ class THttpClient(thrift.transport.THttpClient.THttpClient):
             cafile = cert_file = key_file = None
         super().__init__(uri_or_host, port=port, path=path, cafile=cafile,
                          cert_file=cert_file, key_file=key_file, ssl_context=ssl_context)
+
+    @staticmethod
+    def basic_proxy_auth_header(proxy):
+        """Build the Basic Proxy-Authorization value from the proxy URL's credentials.
+
+        thrift's version unquotes the password unconditionally, so a proxy URL
+        with a username but no password raises TypeError.
+        Here a missing password counts as an empty one, and the base64 result is
+        always decoded to text, whatever the installed thrift version does.
+        """
+        if proxy is None or not proxy.username:
+            return None
+        credentials = "%s:%s" % (urllib.parse.unquote(proxy.username),
+                                 urllib.parse.unquote(proxy.password or ""))
+        return "Basic " + base64.b64encode(credentials.encode()).decode("ascii")
 
     def open(self):
         """Open the HTTP transport and connect to the server."""
