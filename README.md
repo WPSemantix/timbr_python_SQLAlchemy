@@ -32,7 +32,7 @@ This project is a python connector to timbr using SQLAlchemy.
 ## Installation
 - Install as clone repository:
   - Install Python: https://www.python.org/downloads/release/python-31011/
-  - Run the following command to install the Python dependencies: `pip install -r requirements.txt`
+  - From the repository folder, run the following command to install the package and its Python dependencies: `pip install .`
 
 - Install using pip and git:
   - `pip install git+https://github.com/WPSemantix/timbr_python_SQLAlchemy`
