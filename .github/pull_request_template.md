@@ -12,7 +12,6 @@ Number of tests added/changed:
 
 ### ADDITIONAL INFORMATION
 <!--- Check any relevant boxes with "x" -->
-<!--- HINT: Enter the ticket number as TP-XXXX format -->
 - [ ] Removes existing feature
 - [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
 - [ ] This change requires a documentation update

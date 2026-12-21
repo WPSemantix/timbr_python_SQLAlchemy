@@ -47,22 +47,31 @@ classifiers = [
   "Intended Audience :: Developers",
   "Topic :: Software Development :: Build Tools",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
-  "Programming Language :: Python :: 3.12"
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14"
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
-  "future>=0.18.3",
   "python-dateutil>=2.8.2",
-  "ldap3",
-  "thrift>=0.16.0",
+  "thrift>=0.24.0",
   "thrift_sasl>=0.4.3",
   "pure-sasl>=0.6.2",
   "sqlalchemy>=1.4.36,<2.0.0",
   "requests_kerberos>=0.12.0",
   "pyhive>=0.7.0"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "python-dotenv>=1.2.2",
+    "black>=26.10.1",
+    "isort>=9.0.2",
+    "build>=1.6.1",
 ]
 
 [project.urls]
@@ -78,11 +87,10 @@ timbr = "pytimbr_sqla.sqlalchemy_timbr:TimbrDialect"
 "timbr.https" = "pytimbr_sqla.sqlalchemy_timbr:TimbrHTTPSDialect"
 
 [tool.setuptools.packages.find]
-include = ["pytimbr_sqla*", "TCLIService*", "thrift*"]
+include = ["pytimbr_sqla*", "TCLIService*"]
 
 [tool.setuptools.package-data]
 "*" = ["*.txt", "*.md"]
-"thrift.transport" = ["*.py"]
 
 [tool.setuptools]
 include-package-data = true

@@ -22,13 +22,11 @@ from pytimbr_sqla import common
 from pytimbr_sqla.common import DBAPITypeObject
 # Make all exceptions visible in this module per DB-API
 from pytimbr_sqla.exc import *  # noqa
-from builtins import range
+from pytimbr_sqla.thrift_http_client import THttpClient
 import contextlib
-from future.utils import iteritems
 import getpass
 import logging
 import sys
-import thrift.transport.THttpClient
 import thrift.protocol.TBinaryProtocol
 import thrift.transport.TSocket
 import thrift.transport.TTransport
@@ -67,7 +65,7 @@ def get_sasl_client(host, sasl_auth, service=None, username=None, password=None)
 
 
 def get_pure_sasl_client(host, sasl_auth, service=None, username=None, password=None):
-    from sasl_compat import PureSASLClient
+    from pytimbr_sqla.sasl_compat import PureSASLClient
 
     if sasl_auth == 'GSSAPI':
         sasl_kwargs = {'service': service}
@@ -185,7 +183,7 @@ class Connection(object):
                 ssl_context.check_hostname = check_hostname == "true"
                 ssl_cert = ssl_cert or "none"
                 ssl_context.verify_mode = ssl_cert_parameter_map.get(ssl_cert, CERT_NONE)
-            thrift_transport = thrift.transport.THttpClient.THttpClient(
+            thrift_transport = THttpClient(
                 uri_or_host="{scheme}://{host}:{port}/timbr-server/".format(
                     scheme=scheme, host=host, port=port
                 ),
@@ -586,7 +584,7 @@ for type_id in constants.PRIMITIVE_TYPES:
 
 def _unwrap_column(col, type_=None):
     """Return a list of raw values from a TColumn instance."""
-    for attr, wrapper in iteritems(col.__dict__):
+    for attr, wrapper in col.__dict__.items():
         if wrapper is not None:
             result = wrapper.values
             nulls = wrapper.nulls  # bit set describing what's null
