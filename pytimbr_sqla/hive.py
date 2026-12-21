@@ -65,7 +65,7 @@ def get_sasl_client(host, sasl_auth, service=None, username=None, password=None)
 
 
 def get_pure_sasl_client(host, sasl_auth, service=None, username=None, password=None):
-    from sasl_compat import PureSASLClient
+    from pytimbr_sqla.sasl_compat import PureSASLClient
 
     if sasl_auth == 'GSSAPI':
         sasl_kwargs = {'service': service}
