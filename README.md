@@ -18,16 +18,14 @@ This project is a python connector to timbr using SQLAlchemy.
 - Access to a timbr-server
 - Python from 3.10 or newer
 - Support SQLAlchemy 1.4.36 or newer but not version 2.x yet.
-- For <b>Linux</b> based machines only install those dependencies first:
-  - gcc
-  - heimdal-dev
-  - krb5
-  - python-devel
-  - python-dev
-  - python-all-dev
-  - libsasl2-dev
-- Ubuntu example:
-  - apt install gcc, heimdal-dev, krb5, python-devel, python-dev, python-all-dev, libsasl2-dev
+- For <b>Linux</b> based machines only, install these system packages first (needed to build the Kerberos support):
+  - A C compiler: `gcc`
+  - Kerberos development files: `libkrb5-dev` (Debian/Ubuntu) or `krb5-devel` (RHEL-based)
+  - Python development headers for the Python version you use: `python3-dev` (Debian/Ubuntu) or `python3-devel` (RHEL-based, e.g. `python3.12-devel` for Python 3.12)
+- Debian/Ubuntu example:
+  - `apt install gcc libkrb5-dev python3-dev`
+- RHEL-based example:
+  - `dnf install gcc krb5-devel python3-devel`
 
 ## Installation
 - Install as clone repository:
