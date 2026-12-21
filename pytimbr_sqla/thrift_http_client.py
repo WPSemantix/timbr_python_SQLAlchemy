@@ -20,12 +20,16 @@
 """HTTP(S) transport used by pytimbr_sqla.
 
 Extends the installed ``thrift.transport.THttpClient.THttpClient`` instead of
-replacing thrift's own module, so all fixes in the installed thrift version
-(security fixes, proxy tunnelling, TLS handling) still apply.
+replacing thrift's own module, so the rest of the installed thrift (protocols,
+transports, URL/proxy/TLS configuration) is used as is.
 
 Differences from the upstream transport:
 - ``open()`` connects immediately and raises ``TTransportException(NOT_OPEN)``
   when the connection fails.
+- Through an HTTP proxy, plain-HTTP requests go to the proxy in absolute-URI
+  form instead of a CONNECT tunnel, so ``Proxy-Authorization`` reaches only the
+  proxy. HTTPS still uses a CONNECT tunnel, with the credentials only in the
+  CONNECT request.
 - ``flush()`` keeps the HTTP connection open between requests (keep-alive)
   instead of reconnecting for every request.
 - ``close()`` is safe to call when no connection is open, e.g. after a
@@ -53,7 +57,22 @@ class THttpClient(thrift.transport.THttpClient.THttpClient):
 
     def open(self):
         """Open the HTTP transport and connect to the server."""
-        super().open()
+        if self.scheme == 'https':
+            self.__http = http.client.HTTPSConnection(self.host, self.port,
+                                                      timeout=self.__timeout,
+                                                      context=self.context)
+            if self.using_proxy():
+                # HTTPS through a proxy: CONNECT tunnel to the real host. Proxy
+                # credentials go only in the CONNECT request, never through the tunnel.
+                tunnel_headers = {"Proxy-Authorization": self.proxy_auth} if self.proxy_auth else None
+                self.__http.set_tunnel(self.realhost, self.realport, tunnel_headers)
+        else:
+            # HTTP, directly or through a proxy. Through a proxy, flush() sends the
+            # request in absolute-URI form with Proxy-Authorization, so the proxy
+            # (not the timbr server) receives the credentials. No CONNECT tunnel here:
+            # tunnelling would forward Proxy-Authorization to the timbr server.
+            self.__http = http.client.HTTPConnection(self.host, self.port,
+                                                     timeout=self.__timeout)
         try:
             self.__http.connect()
         except (http.client.HTTPException, OSError) as e:
