@@ -38,7 +38,7 @@ try:
         self.__http.putheader('User-Agent', user_agent)
 
     if self.__custom_headers:
-        for key, val in six.iteritems(self.__custom_headers):
+        for key, val in self.__custom_headers.items():
             self.__http.putheader(key, val)
 
     # Saves the cookie sent by the server in the previous response.
