@@ -28,6 +28,8 @@ Differences from the upstream transport:
   when the connection fails.
 - ``flush()`` keeps the HTTP connection open between requests (keep-alive)
   instead of reconnecting for every request.
+- ``close()`` is safe to call when no connection is open, e.g. after a
+  failed ``open()``.
 """
 
 from io import BytesIO
@@ -59,6 +61,14 @@ class THttpClient(thrift.transport.THttpClient.THttpClient):
             _LOGGER.warning('Connect failed: %s', str(e), exc_info=True)
             self.__http = None
             raise TTransportException(type=TTransportException.NOT_OPEN, message=str(e))
+
+    def close(self):
+        # Safe after a failed open(): callers (e.g. hive.Connection) call close()
+        # in their error handling, which must not hide the original error.
+        if self.__http is not None:
+            self.__http.close()
+        self.__http = None
+        self.__http_response = None
 
     def flush(self):
         # Keep-alive: close only the previous response and reuse the connection.
