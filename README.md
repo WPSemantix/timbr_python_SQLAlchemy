@@ -270,3 +270,8 @@ This project is a python connector to timbr using SQLAlchemy.
   for result in results:
     print(result)
 ```
+
+## License
+This project is licensed under the MIT License, see [LICENSE](LICENSE).
+
+It includes code from PyHive, Apache Thrift and Impyla, licensed under the Apache License 2.0. See [NOTICE](NOTICE) for details and [licenses/LICENSE-Apache-2.0](licenses/LICENSE-Apache-2.0) for the license text.
